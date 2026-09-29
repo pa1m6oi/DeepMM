@@ -7,8 +7,8 @@
 This repository provides the release implementation and a pretrained checkpoint
 for the paper:
 
-> **REVISITING OPTIMAL MIMO SECURE BEAMFORMING:A LOW-COMPLEXITY GNN-ENABLED DEEP UNFOLDING METHOD**  
-> Miao Jiang, Ruijie Huang, Yiqing Li and Guangchi Zhang
+> **REVISITING OPTIMAL MIMO SECURE BEAMFORMING: A LOW-COMPLEXITY GNN-ENABLED DEEP UNFOLDING METHOD**  
+> Yiqing Li, Ruijie Huang, Miao Jiang, and Guangchi Zhang
 
 ## Overview
 
