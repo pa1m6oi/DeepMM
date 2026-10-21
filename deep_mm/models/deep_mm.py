@@ -32,17 +32,28 @@ def _initial_update_scale(H: torch.Tensor, Pt: float) -> torch.Tensor:
 
 
 def _project_trace(Q_tilde: torch.Tensor, Pt: float) -> torch.Tensor:
-    trace = torch.diagonal(Q_tilde, dim1=-2, dim2=-1).sum(dim=-1).real
-    scale = torch.where(
-        trace <= 0,
-        torch.zeros_like(trace),
-        torch.where(
-            trace <= Pt,
-            torch.ones_like(trace),
-            torch.as_tensor(Pt, dtype=trace.dtype, device=trace.device) / (trace + 1e-12),
-        ),
-    )
-    return Q_tilde * scale.reshape((-1,) + (1,) * (Q_tilde.ndim - 1)).to(Q_tilde.dtype)
+    """Euclidean projection onto {Q >= 0, tr(Q) <= Pt}, not radial scaling.
+
+    The water level is zero inside the PSD trace ball, otherwise it solves
+    sum_i max(lambda_i - zeta, 0) = Pt. Sorting gives the exact active set.
+    Double precision and a spectral shift avoid cancellation for tiny gamma.
+    """
+    if not 0.0 < float(Pt) < float('inf'):
+        raise ValueError("Pt must be finite and positive")
+    dtype = Q_tilde.dtype
+    work_dtype = torch.complex128 if Q_tilde.is_complex() else torch.float64
+    values, vectors = torch.linalg.eigh(_make_hermitian(Q_tilde.to(work_dtype)))
+    top = values[..., -1:]
+    shifted = values - top
+    descending = shifted.flip(-1)
+    counts = torch.arange(1, values.shape[-1] + 1, device=values.device, dtype=values.dtype)
+    levels = (descending.cumsum(-1) - float(Pt)) / counts
+    active_count = (descending > levels).sum(-1, keepdim=True).clamp_min(1)
+    level = levels.gather(-1, active_count - 1)
+    constrained = values.relu().sum(-1, keepdim=True) > float(Pt)
+    weights = torch.where(constrained, (shifted - level).relu(), values.relu())
+    projected = (vectors * weights.unsqueeze(-2)) @ vectors.conj().transpose(-2, -1)
+    return _make_hermitian(projected).to(dtype)
 
 
 def _update_terms(Q: torch.Tensor, H: torch.Tensor, G: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -67,31 +78,6 @@ def _update_terms(Q: torch.Tensor, H: torch.Tensor, G: torch.Tensor) -> Tuple[to
     return h_term, g_term
 
 
-def _update_direction(
-    Q: torch.Tensor,
-    h_term: torch.Tensor,
-    g_term: torch.Tensor,
-    control: torch.Tensor,
-) -> Tuple[torch.Tensor, torch.Tensor]:
-    control_value = control.real.to(dtype=Q.real.dtype, device=Q.device)
-    residual = h_term - g_term
-    if Q.ndim == 2:
-        matrix = _make_hermitian(residual + control_value.to(Q.dtype) * (Q + Q.conj().T))
-    else:
-        matrix = _make_hermitian(
-            residual
-            + control_value.reshape(-1, 1, 1).to(Q.dtype)
-            * (Q + Q.conj().transpose(-2, -1))
-        )
-    eigenvalues, vectors = torch.linalg.eigh(matrix)
-    positive = torch.relu(eigenvalues.real)
-    if Q.ndim == 2:
-        direction = (vectors * positive) @ vectors.conj().T
-    else:
-        direction = (vectors * positive.unsqueeze(-2)) @ vectors.conj().transpose(-2, -1)
-    return matrix, _make_hermitian(direction)
-
-
 def _apply_update(
     Q: torch.Tensor,
     h_term: torch.Tensor,
@@ -99,15 +85,12 @@ def _apply_update(
     Pt: float,
     control: torch.Tensor,
 ) -> torch.Tensor:
-    _matrix, direction = _update_direction(Q, h_term, g_term, control)
-    denominator = 2.0 * control.real.to(dtype=direction.real.dtype, device=direction.device) + 1e-12
-    if direction.ndim == 2:
-        candidate = Q + direction / denominator.to(direction.dtype)
-    else:
-        candidate = Q + direction / denominator.reshape(-1, 1, 1).to(direction.dtype)
-    if candidate.ndim == 2:
-        return _make_hermitian(_project_trace(candidate.unsqueeze(0), Pt)[0])
-    return _make_hermitian(_project_trace(candidate, Pt))
+    """Equation (15): Pi_Q(Q + (H_bar - G_bar) / (2 gamma))."""
+    work_dtype = torch.complex128 if Q.is_complex() else torch.float64
+    direction = _make_hermitian(h_term.to(work_dtype) - g_term.to(work_dtype))
+    gamma = control.real.to(dtype=torch.float64, device=Q.device)
+    candidate = Q.to(work_dtype) + direction / (2.0 * gamma[..., None, None])
+    return _project_trace(candidate, Pt).to(Q.dtype)
 
 
 @torch.no_grad()
@@ -166,7 +149,7 @@ class DeepMM(nn.Module):
         layers: int = 16,
         hidden_size: int = 48,
         embed_dim: int = 24,
-        learn_mode: str = "direct",
+        learn_mode: str = "net_direct",
         scale_min: float = 0.25,
         scale_max: float = 4.0,
         nt_norm: float = 16.0,
@@ -352,4 +335,3 @@ class DeepMM(nn.Module):
 
 
 DeepMMNet = DeepMM
-
