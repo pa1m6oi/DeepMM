@@ -31,31 +31,6 @@ def _initial_update_scale(H: torch.Tensor, Pt: float) -> torch.Tensor:
     return scale[0] if single else scale
 
 
-def _project_trace(Q_tilde: torch.Tensor, Pt: float) -> torch.Tensor:
-    """Euclidean projection onto {Q >= 0, tr(Q) <= Pt}, not radial scaling.
-
-    The water level is zero inside the PSD trace ball, otherwise it solves
-    sum_i max(lambda_i - zeta, 0) = Pt. Sorting gives the exact active set.
-    Double precision and a spectral shift avoid cancellation for tiny gamma.
-    """
-    if not 0.0 < float(Pt) < float('inf'):
-        raise ValueError("Pt must be finite and positive")
-    dtype = Q_tilde.dtype
-    work_dtype = torch.complex128 if Q_tilde.is_complex() else torch.float64
-    values, vectors = torch.linalg.eigh(_make_hermitian(Q_tilde.to(work_dtype)))
-    top = values[..., -1:]
-    shifted = values - top
-    descending = shifted.flip(-1)
-    counts = torch.arange(1, values.shape[-1] + 1, device=values.device, dtype=values.dtype)
-    levels = (descending.cumsum(-1) - float(Pt)) / counts
-    active_count = (descending > levels).sum(-1, keepdim=True).clamp_min(1)
-    level = levels.gather(-1, active_count - 1)
-    constrained = values.relu().sum(-1, keepdim=True) > float(Pt)
-    weights = torch.where(constrained, (shifted - level).relu(), values.relu())
-    projected = (vectors * weights.unsqueeze(-2)) @ vectors.conj().transpose(-2, -1)
-    return _make_hermitian(projected).to(dtype)
-
-
 def _update_terms(Q: torch.Tensor, H: torch.Tensor, G: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
     """Construct the channel-dependent matrices used by one unfolded update."""
     if H.ndim == 2:
@@ -85,12 +60,24 @@ def _apply_update(
     Pt: float,
     control: torch.Tensor,
 ) -> torch.Tensor:
-    """Equation (15): Pi_Q(Q + (H_bar - G_bar) / (2 gamma))."""
-    work_dtype = torch.complex128 if Q.is_complex() else torch.float64
-    direction = _make_hermitian(h_term.to(work_dtype) - g_term.to(work_dtype))
-    gamma = control.real.to(dtype=torch.float64, device=Q.device)
-    candidate = Q.to(work_dtype) + direction / (2.0 * gamma[..., None, None])
-    return _project_trace(candidate, Pt).to(Q.dtype)
+    """Apply the covariance update used in the submitted experiments."""
+    gamma = control.reshape(-1, 1, 1).to(Q.dtype)
+    surrogate = _make_hermitian(
+        h_term - g_term + gamma * (Q + Q.conj().transpose(-2, -1))
+    )
+    eigenvalues, vectors = torch.linalg.eigh(surrogate)
+    direction = _make_hermitian(
+        (vectors * eigenvalues.real.relu().unsqueeze(-2))
+        @ vectors.conj().transpose(-2, -1)
+    )
+    candidate = Q + direction / (2.0 * gamma + 1e-12)
+    trace = torch.diagonal(candidate, dim1=-2, dim2=-1).sum(dim=-1).real
+    scale = torch.where(
+        trace <= 0,
+        torch.zeros_like(trace),
+        torch.where(trace <= Pt, torch.ones_like(trace), Pt / (trace + 1e-12)),
+    )
+    return _make_hermitian(candidate * scale[:, None, None].to(Q.dtype))
 
 
 @torch.no_grad()

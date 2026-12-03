@@ -2,3 +2,5 @@
 numpy==1.23.5
 torch==2.4.0
 
+# Figure 3 plotting
+matplotlib==3.6.3

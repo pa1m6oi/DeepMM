@@ -15,7 +15,7 @@ if str(PACKAGE_ROOT) not in sys.path:
 from deep_mm.common.channel import sample_channel
 from deep_mm.common.config import FixedMIMOConfig
 from deep_mm.common.metrics import covariance_diagnostics, secrecy_rate_np
-from deep_mm.models.checkpoints import load_checkpoint
+from deep_mm.models.checkpoints import sha256_file
 from deep_mm.models.deep_mm import DeepMM
 
 
@@ -31,9 +31,8 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> None:
-    args = _parser().parse_args()
-    payload = torch.load(args.checkpoint, map_location=args.device)
+def load_model(path: Path, device: str = "cpu", *, require_paper_checkpoint: bool = False):
+    payload = torch.load(path, map_location=device, weights_only=True)
     recorded_config = payload["model_config"]
     model_config = {
         key: recorded_config[key]
@@ -49,9 +48,20 @@ def main() -> None:
         )
     }
     metadata = payload["metadata"]
-    model = DeepMM(**model_config).to(args.device)
-    load_checkpoint(str(args.checkpoint), model, device=args.device, expected=metadata)
-    model.eval()
+    if require_paper_checkpoint:
+        manifest = json.loads((PACKAGE_ROOT / "checkpoints/manifest.json").read_text(encoding="utf-8"))
+        digest = sha256_file(str(path))
+        if not any(row["file"] == path.name and row["sha256"] == digest for row in manifest):
+            raise ValueError("Paper checkpoint failed SHA-256 verification: {}".format(path))
+    model = DeepMM(**model_config).to(device)
+    model.load_state_dict(payload["state_dict"], strict=True)
+    return model.eval(), metadata
+
+
+def main() -> None:
+    args = _parser().parse_args()
+    model, metadata = load_model(args.checkpoint, args.device)
+    depth = min(model.layers, int(metadata["default_inference_layers"]))
 
     cfg = FixedMIMOConfig(
         Nt=int(metadata["Nt"]),
@@ -64,12 +74,14 @@ def main() -> None:
     Ht = torch.as_tensor(H, dtype=torch.complex64, device=args.device).unsqueeze(0)
     Gt = torch.as_tensor(G, dtype=torch.complex64, device=args.device).unsqueeze(0)
     with torch.no_grad():
-        Q, gamma = model(Ht, Gt, cfg.Pt, inference_layers=int(metadata["default_inference_layers"]))
+        Q, gamma = model(Ht, Gt, cfg.Pt, inference_layers=depth)
     Q_np = Q[0].cpu().numpy()
     result = {
         "checkpoint": str(args.checkpoint),
         "secrecy_rate_bit_per_s": float(secrecy_rate_np(H, G, Q_np)),
         "covariance_diagnostics": covariance_diagnostics(Q_np, cfg.Pt),
+        "training_depth": model.layers,
+        "inference_depth": depth,
         "gamma": gamma[0].cpu().numpy().tolist(),
     }
     print(json.dumps(result, indent=2))
@@ -77,4 +89,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
