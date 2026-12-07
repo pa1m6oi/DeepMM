@@ -4,7 +4,7 @@
 
 Yiqing Li, Ruijie Huang, Miao Jiang, and Guangchi Zhang. Submitted to ICASSP 2027.
 
-DeepMM predicts one scalar control parameter per unfolded layer for covariance design in the fixed-antenna, ideal-CSI MIMO wiretap channel. This repository provides the DeepMM checkpoints, evaluation scripts for the configurations in Fig. 3 and Table 1, and an iterative MM reference implementation.
+DeepMM predicts one scalar control parameter per unfolded layer for covariance design in the fixed-antenna, ideal-CSI MIMO wiretap channel. This repository provides the DeepMM checkpoints, evaluation scripts for the configurations in Fig. 3 and Table 1, and the SCA, PGD, and MM optimization baselines.
 
 ## Install and run
 
@@ -26,24 +26,31 @@ The example uses the formal six-layer checkpoint on one seeded channel and print
 
 The models use the `(Nt, Nr, Ne) = (4, 4, 2)` training setting at 15 dB. The training configuration records 50,000 generated channels with an 80/20 split, batch size 200, learning rate 0.005, and a maximum of 100 epochs with validation-based early stopping. The manifest records the checkpoint epoch and the SHA-256 for each weight file, including the retraining settings for L05 and L11. See [checkpoints/manifest.json](checkpoints/manifest.json).
 
-### Fig. 3
+### Reproduce Fig. 3 and Table 1
+
+Run these commands from the repository root after installing the requirements.
 
 ```bash
 python scripts/reproduce_fig3.py
-# Optional GPU evaluation
-python scripts/reproduce_fig3.py --device cuda
-```
-
-The script regenerates the original 10,000 paired test channels with seed 2488. Depth 0 evaluates the equal-power initial covariance. Depths 1 through 16 load the corresponding weights. The script reproduces the 17 DeepMM mean secrecy rates and writes a CSV and PNG under `results/`.
-
-### Table 1
-
-```bash
-python scripts/benchmark_table1.py --samples 10
 python scripts/benchmark_table1.py
 ```
 
-The full run evaluates 10,000 channels per configuration with the original seeds, one PyTorch CPU thread, and one untimed warmup per configuration. Each timed call executes six unfolded layers for one channel. The output CSV reports newly measured process CPU and wall times. New times depend on the CPU and software environment. Both scripts cover the DeepMM results. The comparator curves and timing columns require separate baseline implementations and artifacts.
+Both commands cover DeepMM, SCA, PGD, and MM and use 10,000 test channels by default. Add `--samples 2` to either command for a quick run. Use `--output` to save quick runs under a different name. Full runs with SCA can take several hours or longer.
+
+- **Fig. 3** writes four mean secrecy rate curves to `results/fig3.csv` and `results/fig3.png`. The script uses the original test channels with seed 2488 and budgets 0 through 16. Budget 0 evaluates the equal-power initial covariance. After a solver stops early, the curve repeats its last recorded rate. `--device cuda` enables GPU inference for DeepMM.
+- **Table 1** writes `results/table1.csv` with the four mean CPU time columns in milliseconds for all 11 antenna configurations at 15 dB and `Ne = 2`. DeepMM runs six layers with the original retiming seeds. SCA, PGD, and MM share the original baseline seeds `2084 + 100 * Nt + Nr`. CPU timing uses one thread and one untimed warmup per method and configuration. Measured times depend on the machine and execution environment.
+
+### Traditional optimization baselines
+
+| Baseline | Entry point | Source |
+| --- | --- | --- |
+| SCA (successive convex approximation) | `deep_mm.solvers.sca.run_sca` | Cumanan et al., IEEE TVT, 2014 ([DOI](https://doi.org/10.1109/TVT.2013.2285244)) |
+| PGD (projected gradient descent) | `deep_mm.solvers.pgd.numpy_pgd` | Mukherjee et al., IEEE WCL, 2022 ([DOI](https://doi.org/10.1109/LWC.2021.3128331)). The Python port credits the [authors' MATLAB code](https://github.com/tranlenam/UniqueSolutionMIMOWiretap/tree/aa8efe0d160c0729c4c2e6bdb321aeac9f4b4084/code) and includes its [MIT license](licenses/pgd-upstream.txt). |
+| MM (majorization-minimization) | `deep_mm.solvers.mm.numpy_mm` | Water-filling MM implementation used for the paper's benchmark |
+
+For baseline-only measurements, `python scripts/benchmark_baselines.py --samples 2` writes per-method mean iterations, secrecy rate, CPU time, and wall time to `results/table1_baselines.csv`. SCA uses CVXPY and SCS.
+
+[iterations_summary.json](reference/iterations_summary.json) reports the mean number of outer iterations recorded before termination for each traditional method (SCA, PGD, and MM) in the draft's Table 1 experiments. The averages cover both antenna sweeps and include runs that terminated early. Its source field records the path relative to the experiment project for provenance. The benchmark regenerates the channels from the documented seeds.
 
 ## License
 

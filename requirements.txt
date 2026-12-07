@@ -4,3 +4,7 @@ torch==2.4.0
 
 # Figure 3 plotting
 matplotlib==3.6.3
+
+# SCA baseline
+cvxpy==1.5.2
+scs==3.2.7

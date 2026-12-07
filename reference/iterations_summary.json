@@ -1,0 +1,112 @@
+{
+  "vs_nt": {
+    "sweep_variable": "N_T",
+    "fixed_parameters": {
+      "N_R": 4,
+      "N_E": 2,
+      "snr_db": 15
+    },
+    "samples_per_configuration": 10000,
+    "metric": "mean recorded outer iterations before termination, including early stops",
+    "source": "code/results_full/raw/cpu_time_generalization.json",
+    "rows": [
+      {
+        "N_T": 2,
+        "N_R": 4,
+        "SCA": 42.91,
+        "PGD": 55.88,
+        "MM": 80.12
+      },
+      {
+        "N_T": 4,
+        "N_R": 4,
+        "SCA": 19.53,
+        "PGD": 21.72,
+        "MM": 31.37
+      },
+      {
+        "N_T": 6,
+        "N_R": 4,
+        "SCA": 8.36,
+        "PGD": 16.04,
+        "MM": 43.42
+      },
+      {
+        "N_T": 8,
+        "N_R": 4,
+        "SCA": 5.56,
+        "PGD": 14.09,
+        "MM": 43.31
+      },
+      {
+        "N_T": 10,
+        "N_R": 4,
+        "SCA": 4.32,
+        "PGD": 12.0,
+        "MM": 44.45
+      },
+      {
+        "N_T": 12,
+        "N_R": 4,
+        "SCA": 3.75,
+        "PGD": 10.9,
+        "MM": 44.04
+      }
+    ]
+  },
+  "vs_nr": {
+    "sweep_variable": "N_R",
+    "fixed_parameters": {
+      "N_T": 4,
+      "N_E": 2,
+      "snr_db": 15
+    },
+    "samples_per_configuration": 10000,
+    "metric": "mean recorded outer iterations before termination, including early stops",
+    "source": "code/results_full/raw/cpu_time_generalization.json",
+    "rows": [
+      {
+        "N_T": 4,
+        "N_R": 2,
+        "SCA": 8.28,
+        "PGD": 21.96,
+        "MM": 36.78
+      },
+      {
+        "N_T": 4,
+        "N_R": 4,
+        "SCA": 19.53,
+        "PGD": 21.72,
+        "MM": 31.37
+      },
+      {
+        "N_T": 4,
+        "N_R": 6,
+        "SCA": 25.31,
+        "PGD": 17.36,
+        "MM": 34.53
+      },
+      {
+        "N_T": 4,
+        "N_R": 8,
+        "SCA": 28.84,
+        "PGD": 15.25,
+        "MM": 47.65
+      },
+      {
+        "N_T": 4,
+        "N_R": 10,
+        "SCA": 30.34,
+        "PGD": 13.79,
+        "MM": 62.13
+      },
+      {
+        "N_T": 4,
+        "N_R": 12,
+        "SCA": 29.35,
+        "PGD": 12.7,
+        "MM": 76.23
+      }
+    ]
+  }
+}
