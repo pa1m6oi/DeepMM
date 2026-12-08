@@ -1,7 +1,7 @@
 """Degraded MIMO wiretap secrecy capacity: exact SDP reformulation solved by cvxpy.
 
-Sibling of ``mm.py``, ``mmcf.py``, ``pgd.py`` and ``sca.py``. Run the demos with
-``python -m fixed_mimo.solvers.SDP_degraded`` from ``ICASSP2027/code``.
+Run the demos from the repository root with
+``python -m deep_mm.solvers.SDP_degraded``.
 
 CVX reformulation
 -----------------
@@ -36,14 +36,14 @@ exactly ``(P0)``. Any convex covariance set can be used in place of ``tr(X) <= P
 for example per-antenna power constraints. ``(P1)`` is a single LMI plus a
 concave objective, so one solver call returns the global optimum.
 
-Interface (same layering as fixed_mimo/solvers/{mm,mmcf,sca,pgd}.py)
---------------------------------------------------------------------
+Interface
+---------
     run_sdp(H, G, Pt, max_iter, tol, ..., return_trace, device)
         mirrors run_mm / run_pgd, returns (Q_torch complex64, trace)
     numpy_sdp(H, G, Pt, max_iter, tol, ..., return_trace)
         mirrors numpy_mm / numpy_pgd, returns (Q_numpy complex128, trace)
     solve_original_sdp(H, G, Pt, sigma_d, sigma_e, tol, max_iter, device)
-        mirrors solve_original_mmcf, returns (Q_torch, rate)
+        returns (Q_torch, rate)
     SDPSolverEvaluator(Pt, ...)(H, G)
         mirrors ProjectedGradientEvaluator, returns (Q_numpy, trace)
     solve_degraded_secrecy_sdp(H, G, Pt, cvx_solver, cvx_eps, cvx_max_iters)
@@ -65,40 +65,27 @@ is nat/s/Hz in ``trace["objective_nats"]`` and ``trace["rate_nats"]``, with
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, Optional, Tuple, Union
 
 import cvxpy as cp
 import numpy as np
+import torch
 
-try:  # torch is optional, only the run_* / solve_original_* wrappers need it
-    import torch
-except ImportError:  # pragma: no cover
-    torch = None  # type: ignore[assignment]
+if not __package__:  # Allow python deep_mm/solvers/SDP_degraded.py.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-try:
-    from fixed_mimo.common.metrics import hermitian_np, secrecy_rate_np
-except ImportError:  # pragma: no cover - direct script execution
-    import os as _os
-    import sys as _sys
-
-    _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "..", "..")))
-    from fixed_mimo.common.metrics import hermitian_np, secrecy_rate_np
+from deep_mm.common.metrics import hermitian_np, secrecy_rate_np
 
 LN2 = math.log(2.0)
 
 SUPPORTED_SOLVERS = ("SCS", "MOSEK", "CLARABEL")
 
 
-def _torch_no_grad():
-    """``torch.no_grad()`` when torch is installed, otherwise a no-op decorator."""
-    return torch.no_grad() if torch is not None else (lambda function: function)
-
-
 def _to_complex_tensor(matrix: np.ndarray, device: Union[str, Any] = "cpu"):
     """Torch ``complex64`` tensor on ``device``, as ``pgd._to_complex_tensor`` does."""
-    if torch is None:
-        raise ImportError("run_sdp and solve_original_sdp need torch, use numpy_sdp")
     return torch.as_tensor(np.asarray(matrix), dtype=torch.complex64, device=device)
 
 
@@ -527,7 +514,7 @@ def solve_general_sca(
 
 def _to_complex_numpy(value: Any) -> np.ndarray:
     """Accept numpy arrays or torch tensors, as ``_to_complex_tensor`` does."""
-    if torch is not None and isinstance(value, torch.Tensor):
+    if isinstance(value, torch.Tensor):
         value = value.detach().cpu().numpy()
     return np.asarray(value, dtype=np.complex128)
 
@@ -584,7 +571,7 @@ def numpy_sdp(
     return Q, trace
 
 
-@_torch_no_grad()
+@torch.no_grad()
 def run_sdp(
     H: Any,
     G: Any,
@@ -625,7 +612,7 @@ def run_sdp(
     return _to_complex_tensor(Q, device), trace
 
 
-@_torch_no_grad()
+@torch.no_grad()
 def solve_original_sdp(
     H: Any,
     G: Any,
@@ -636,7 +623,7 @@ def solve_original_sdp(
     max_iter: int = 100,
     device: Union[str, Any] = "cpu",
 ):
-    """``solve_original_mmcf`` counterpart, returning ``(Q_torch, rate)``."""
+    """Return the Torch covariance and secrecy rate."""
     Q, trace = run_sdp(
         H,
         G,
@@ -741,7 +728,7 @@ def run_reference_case() -> None:
           % (np.min(np.linalg.eigvalsh(delta)), np.max(np.linalg.eigvalsh(delta))))
     print()
     print("  solver     C_s (nat)      C_s (bit)   |obj-direct|  |Ygap|   t(s)  status")
-    for solver in ("SCS", "MOSEK", "CLARABEL"):
+    for solver in ("SCS", "CLARABEL"):
         if solver not in cp.installed_solvers():
             print("  %-9s not installed" % solver)
             continue
@@ -755,13 +742,10 @@ def run_reference_case() -> None:
 
     p_ant = np.array([0.35, 0.30, 0.25, 0.20])
     print(" joint SPC + per-antenna power (limits %s)" % np.array2string(p_ant, precision=2))
-    for solver in ("SCS", "MOSEK"):
-        if solver not in cp.installed_solvers():
-            continue
-        Q, trace = solve_degraded_secrecy_sdp(H, G, pt, cvx_solver=solver, per_antenna_power=p_ant)
-        print("  %-9s C_s=%12.8f nat  diag(X*)=%s"
-              % (solver, trace["objective_nats"],
-                 np.array2string(np.diag(Q).real, precision=6)))
+    Q, trace = solve_degraded_secrecy_sdp(H, G, pt, per_antenna_power=p_ant)
+    print("  %-9s C_s=%12.8f nat  diag(X*)=%s"
+          % (trace["cvx_solver"], trace["objective_nats"],
+             np.array2string(np.diag(Q).real, precision=6)))
     print()
 
 
@@ -809,48 +793,35 @@ def run_non_degraded_case() -> None:
 
 
 def run_interface_check() -> None:
-    """Cross-check the four-layer API against mm / mmcf / sca / pgd."""
-    from fixed_mimo.common.metrics import covariance_diagnostics
-    from fixed_mimo.solvers.mm import numpy_mm
-    from fixed_mimo.solvers.pgd import numpy_pgd
-    from fixed_mimo.solvers.mmcf import run_mmcf
-    from fixed_mimo.solvers.sca import run_sca
+    """Compare the SDP interface with the released MM, PGD, and SCA solvers."""
+    from deep_mm.common.metrics import covariance_diagnostics
+    from deep_mm.solvers.mm import numpy_mm
+    from deep_mm.solvers.pgd import numpy_pgd
+    from deep_mm.solvers.sca import run_sca
 
     rng = np.random.default_rng(11)
     H, G = contraction_degraded_channel(rng, 4, 4, 2, 0.55)
     pt = 10.0
     print("=" * 78)
-    print("INTERFACE CHECK against fixed_mimo.solvers")
+    print("INTERFACE CHECK against deep_mm.solvers")
     print("=" * 78)
 
     Q, trace = numpy_sdp(H, G, pt, max_iter=100, tol=1e-4, return_trace=True)
     Q_mm, trace_mm = numpy_mm(H, G, pt, max_iter=100, tol=1e-6)
     Q_pgd, trace_pgd = numpy_pgd(H, G, pt, max_iter=100, tol=1e-5)
     Q_sca, trace_sca = run_sca(H, G, pt, max_iter=100, tol=1e-4)
-    if torch is not None:
-        Q_mmcf, trace_mmcf = run_mmcf(
-            torch.as_tensor(H, dtype=torch.complex64),
-            torch.as_tensor(G, dtype=torch.complex64),
-            pt,
-            max_iter=100,
-            tol=1e-6,
-        )
-    else:  # pragma: no cover
-        Q_mmcf, trace_mmcf = Q_mm, trace_mm
 
     shared = {"rates", "iterations", "converged", "status", "trace_valid_length", "rate"}
     print(" trace keys vs numpy_mm : %s" % sorted(shared & set(trace) & set(trace_mm)))
     print(" trace keys vs numpy_pgd: %s" % sorted(shared & set(trace) & set(trace_pgd)))
-    print(" trace keys vs run_mmcf : %s" % sorted(shared & set(trace) & set(trace_mmcf)))
     print(" trace keys vs run_sca  : %s"
-          % sorted(shared | {"cvx_solver", "stopped_on_nondecrease_guard"} & set(trace) & set(trace_sca)))
+          % sorted((shared | {"cvx_solver", "stopped_on_nondecrease_guard"}) & set(trace) & set(trace_sca)))
     print()
     print(" solver        rate (bit/s/Hz)   Q dtype      feasible")
     for name, rate_value, covariance in (
         ("numpy_sdp", trace["rate"], Q),
         ("numpy_mm", trace_mm["rate"], Q_mm),
         ("numpy_pgd", trace_pgd["rate"], Q_pgd),
-        ("run_mmcf", None if torch is None else secrecy_rate_np(H, G, Q_mmcf.numpy()), Q_mmcf),
         ("run_sca", trace_sca["rates"][-1], Q_sca),
     ):
         diagnostics = covariance_diagnostics(np.asarray(covariance), pt)
@@ -864,12 +835,12 @@ def run_interface_check() -> None:
     Q_t, trace_t = run_sdp(H, G, pt, return_trace=False)
     print(" run_sdp          : Q=%s device=%s rates=%s" % (tuple(Q_t.shape), Q_t.device, trace_t["rates"]))
     Q_o, rate_o = solve_original_sdp(H, G, pt)
-    print(" solve_original_sdp: Q=%s rate=%.6f (torch, matches solve_original_mmcf)"
+    print(" solve_original_sdp: Q=%s rate=%.6f (torch)"
           % (tuple(Q_o.shape), rate_o))
     evaluator = SDPSolverEvaluator(Pt=pt)
     Q_e, trace_e = evaluator(H, G)
     print(" SDPSolverEvaluator: rate=%.6f, keys=%d" % (trace_e["rate"], len(trace_e)))
-    Q_s, trace_s = numpy_sdp(H, G / 2.0, pt)
+    _, trace_s = numpy_sdp(H, G, pt, sigma_e=2.0)
     print(" sigma_e=2.0       : rate=%.6f (channels scaled like mm._run_original_mm)" % trace_s["rate"])
     print()
 
