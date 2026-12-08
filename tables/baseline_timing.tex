@@ -1,19 +1,17 @@
 \documentclass[10pt]{article}
 \usepackage[paperwidth=9.1in,paperheight=5.1in,margin=0.55in]{geometry}
 \usepackage{booktabs}
+\usepackage{threeparttable}
 \usepackage{newtxtext,newtxmath}
 \pagestyle{empty}
-
 \begin{document}
-\begin{center}
-{\large\bfseries Iteration Counts and CPU Times for Traditional Optimization Methods\par}
-\vspace{3pt}
-{\small Supplement to Table~1 of the manuscript\par}
-\end{center}
-
-\begin{center}
+\begin{threeparttable}
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{0pt}
+\caption{Iteration Number and CPU Time for Conventional Optimization-Based Methods}
+\centering
 \setlength{\tabcolsep}{6pt}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.0}
 \begin{tabular}{@{}c*{9}{r}@{}}
 \toprule
 \multicolumn{1}{c}{Config.} & \multicolumn{3}{c}{SCA} &
@@ -40,12 +38,16 @@ $(10,4)$ & 4.32 & 94.57 & 408.73 & 12.00 & 4.39 & 52.75 & 44.45 & 1.12 & 49.97 \
 $(12,4)$ & 3.75 & 123.22 & 462.06 & 10.90 & 4.27 & 46.49 & 44.04 & 1.12 & 49.48 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\renewcommand{\TPTnoteSettings}{\setlength\leftmargin{0pt}\setlength\labelwidth{0pt}\setlength\labelsep{0pt}\setlength\rightskip{0pt}\setlength\leftskip{0pt}}
+\begin{tablenotes}
+\small
+% \item[] Supplement to Table~1 of the manuscript.
+\item[] Each configuration uses 10{,}000 channel realizations at 15~dB with $N_{\mathrm E}=2$. 
+\item[] \textbf{Iterations} is the average number of outer iterations until convergence for each method. 
+\item[] \textbf{CPU/iter.} is the average CPU time per iteration for each method.
+\item[] \textbf{Total CPU} is the average total CPU time until convergence for each method. 
 
-\noindent{\small Each configuration uses 10{,}000 channel realizations at 15~dB with
-$N_{\mathrm E}=2$. \textbf{Iterations} is the mean number of recorded outer
-iterations before termination, including early stops. \textbf{Total CPU} is the
-mean solver CPU time per channel. \textbf{CPU/iter.} divides the sum of solver
-CPU times by the sum of recorded outer iterations, so it includes solver overhead
-and time spent on any rejected final update.}
+\end{tablenotes}
+\end{threeparttable}
+
 \end{document}
