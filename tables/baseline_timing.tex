@@ -1,0 +1,51 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=9.1in,paperheight=5.1in,margin=0.55in]{geometry}
+\usepackage{booktabs}
+\usepackage{newtxtext,newtxmath}
+\pagestyle{empty}
+
+\begin{document}
+\begin{center}
+{\large\bfseries Iteration Counts and CPU Times for Traditional Optimization Methods\par}
+\vspace{3pt}
+{\small Supplement to Table~1 of the manuscript\par}
+\end{center}
+
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}c*{9}{r}@{}}
+\toprule
+\multicolumn{1}{c}{Config.} & \multicolumn{3}{c}{SCA} &
+\multicolumn{3}{c}{PGD} & \multicolumn{3}{c}{MM} \\
+\cmidrule(lr){1-1}\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+$(N_{\mathrm T},N_{\mathrm R})$ &
+\multicolumn{1}{c}{Iterations} & \multicolumn{1}{c}{CPU/iter.} & \multicolumn{1}{c}{Total CPU} &
+\multicolumn{1}{c}{Iterations} & \multicolumn{1}{c}{CPU/iter.} & \multicolumn{1}{c}{Total CPU} &
+\multicolumn{1}{c}{Iterations} & \multicolumn{1}{c}{CPU/iter.} & \multicolumn{1}{c}{Total CPU} \\
+& \multicolumn{1}{c}{(count)} & \multicolumn{1}{c}{(ms)} & \multicolumn{1}{c}{(ms)}
+& \multicolumn{1}{c}{(count)} & \multicolumn{1}{c}{(ms)} & \multicolumn{1}{c}{(ms)}
+& \multicolumn{1}{c}{(count)} & \multicolumn{1}{c}{(ms)} & \multicolumn{1}{c}{(ms)} \\
+\midrule
+$(2,4)$ & 42.91 & 34.61 & 1485.08 & 55.88 & 1.90 & 106.34 & 80.12 & 0.66 & 52.96 \\
+$(4,2)$ & 8.28 & 45.20 & 374.47 & 21.96 & 3.01 & 66.04 & 36.78 & 1.15 & 42.23 \\
+$(4,4)$ & 19.53 & 41.41 & 808.51 & 21.72 & 3.54 & 76.79 & 31.37 & 1.06 & 33.19 \\
+$(4,6)$ & 25.31 & 45.23 & 1144.95 & 17.36 & 3.55 & 61.61 & 34.53 & 1.01 & 34.90 \\
+$(4,8)$ & 28.84 & 47.20 & 1361.17 & 15.25 & 2.84 & 43.40 & 47.65 & 0.72 & 34.13 \\
+$(4,10)$ & 30.34 & 74.49 & 2260.04 & 13.79 & 3.47 & 47.83 & 62.13 & 0.78 & 48.39 \\
+$(4,12)$ & 29.35 & 109.77 & 3221.66 & 12.70 & 3.82 & 48.56 & 76.23 & 0.77 & 58.85 \\
+$(6,4)$ & 8.36 & 58.50 & 489.21 & 16.04 & 4.09 & 65.53 & 43.42 & 1.07 & 46.66 \\
+$(8,4)$ & 5.56 & 73.94 & 411.22 & 14.09 & 4.29 & 60.45 & 43.31 & 1.09 & 47.28 \\
+$(10,4)$ & 4.32 & 94.57 & 408.73 & 12.00 & 4.39 & 52.75 & 44.45 & 1.12 & 49.97 \\
+$(12,4)$ & 3.75 & 123.22 & 462.06 & 10.90 & 4.27 & 46.49 & 44.04 & 1.12 & 49.48 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent{\small Each configuration uses 10{,}000 channel realizations at 15~dB with
+$N_{\mathrm E}=2$. \textbf{Iterations} is the mean number of recorded outer
+iterations before termination, including early stops. \textbf{Total CPU} is the
+mean solver CPU time per channel. \textbf{CPU/iter.} divides the sum of solver
+CPU times by the sum of recorded outer iterations, so it includes solver overhead
+and time spent on any rejected final update.}
+\end{document}

@@ -50,7 +50,7 @@ Both commands cover DeepMM, SCA, PGD, and MM and use 10,000 test channels by def
 
 For baseline-only measurements, `python scripts/benchmark_baselines.py --samples 2` writes per-method mean iterations, secrecy rate, CPU time, and wall time to `results/table1_baselines.csv`. SCA uses CVXPY and SCS.
 
-[iterations_summary.json](reference/iterations_summary.json) reports the mean number of outer iterations recorded before termination for each traditional method (SCA, PGD, and MM) in the draft's Table 1 experiments. The averages cover both antenna sweeps and include runs that terminated early. Its source field records the path relative to the experiment project for provenance. The benchmark regenerates the channels from the documented seeds.
+The [baseline timing table](tables/baseline_timing.pdf) summarizes the original Table 1 experiment records for SCA, PGD, and MM over both antenna sweeps. Each method and configuration uses 10,000 channel realizations. The table reports the mean number of recorded outer iterations before termination, including early stops, the aggregate CPU time per recorded outer iteration, and the mean total CPU time per channel. CPU time per recorded iteration is the sum of solver CPU times divided by the sum of recorded outer iterations. The [LaTeX source](tables/baseline_timing.tex) is provided alongside the PDF.
 
 ## License
 
