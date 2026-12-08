@@ -1,0 +1,41 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=7.6in,paperheight=5.4in,margin=0.55in]{geometry}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{newtxtext,newtxmath}
+\pagestyle{empty}
+\begin{document}
+\begin{threeparttable}
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{0pt}
+\caption{CPU Time for Optimization-Based Methods on Degraded Channels}
+\centering
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}c*{7}{r}@{}}
+\toprule
+\multicolumn{1}{c}{Config.} & SDP & SCA & PGD & MM & IAIDNN & RGNN & DeepMM \\
+\midrule
+$(2,4)$ & 74.69 & 79.69 & 30.78 & 21.72 & 14.53 & 2.03 & 5.47 \\
+$(4,2)$ & 121.88 & 68.28 & 35.31 & 26.88 & 14.69 & 3.28 & 5.00 \\
+$(4,4)$ & 109.22 & 98.59 & 22.19 & 22.34 & 14.22 & 3.44 & 5.47 \\
+$(4,6)$ & 113.75 & 120.94 & 28.75 & 22.50 & 15.47 & 3.44 & 5.16 \\
+$(4,8)$ & 104.06 & 169.84 & 27.81 & 27.50 & 14.84 & 3.28 & 5.00 \\
+$(4,10)$ & 106.72 & 281.88 & 28.91 & 32.66 & 14.38 & 3.28 & 5.16 \\
+$(4,12)$ & 122.34 & 489.53 & 27.97 & 40.62 & 14.38 & 2.97 & 4.53 \\
+$(6,4)$ & 166.25 & 114.38 & 19.53 & 17.97 & 14.22 & 4.84 & 4.69 \\
+$(8,4)$ & 248.12 & 152.97 & 20.47 & 23.44 & 14.22 & 6.72 & 4.84 \\
+$(10,4)$ & 406.25 & 199.22 & 22.97 & 28.91 & 14.06 & 8.59 & 5.00 \\
+$(12,4)$ & 604.53 & 365.94 & 25.16 & 36.09 & 15.16 & 10.78 & 5.78 \\
+\bottomrule
+\end{tabular}
+\renewcommand{\TPTnoteSettings}{\setlength\leftmargin{0pt}\setlength\labelwidth{0pt}\setlength\labelsep{0pt}\setlength\rightskip{0pt}\setlength\leftskip{0pt}}
+\begin{tablenotes}
+\small
+\item[] Each configuration uses 10000 degraded channel realizations at 15~dB with $N_{\mathrm E}=2$.
+% \item[] The wiretap link is degraded, i.e., ${\bf G}{\bf G}^{H}\preceq\beta{\bf H}{\bf H}^{H}$ with $\beta=0.1$.
+% \item[] CPU time is the average total time per realization in ms on a single CPU thread, where SDP is the exact convex reformulation solved in one call and SCA, PGD and MM are iterative.
+% \item[] IAIDNN, RGNN and DeepMM are reused without retraining.
+\end{tablenotes}
+\end{threeparttable}
+\end{document}
