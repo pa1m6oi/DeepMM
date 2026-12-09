@@ -4,7 +4,8 @@
 
 Yiqing Li, Ruijie Huang, Miao Jiang, and Guangchi Zhang. Submitted to ICASSP 2027.
 
-DeepMM predicts one scalar control parameter per unfolded layer for covariance design in the fixed-antenna, ideal-CSI MIMO wiretap channel. This repository provides the DeepMM checkpoints, evaluation scripts for the configurations in Fig. 3 and Table 1, and the SCA, PGD, and MM optimization baselines.
+DeepMM predicts one scalar control parameter per unfolded layer for covariance design in the fixed-antenna, ideal-CSI MIMO wiretap channel. This repository provides the DeepMM checkpoints, evaluation scripts for the configurations in Fig. 3 and Table 1.
+<!-- , and the SCA, PGD, and MM optimization baselines. -->
 
 ## Install and run
 
@@ -24,7 +25,9 @@ The example uses the formal six-layer checkpoint on one seeded channel and print
 | Fig. 3, DeepMM curve | Separate training for each depth from 1 to 16 | Full depth of each corresponding model | `L01` through `L16` |
 | Table 1, DeepMM CPU times | 6 | 6 for all 11 antenna configurations | `L06` |
 
-The models use the `(Nt, Nr, Ne) = (4, 4, 2)` training setting at 15 dB. The training configuration records 50,000 generated channels with an 80/20 split, batch size 200, learning rate 0.005, and a maximum of 100 epochs with validation-based early stopping. The manifest records the checkpoint epoch and the SHA-256 for each weight file, including the retraining settings for L05 and L11. See [checkpoints/manifest.json](checkpoints/manifest.json).
+The models use the `(Nt, Nr, Ne) = (4, 4, 2)` training setting at 15 dB. The training configuration records 50,000 generated channels with an 80/20 split, batch size 200, learning rate 0.005, and a maximum of 100 epochs with validation-based early stopping.
+
+The manifest records the checkpoint epoch and the SHA-256 for each weight file, including the retraining settings for L05 and L11. See [checkpoints/manifest.json](checkpoints/manifest.json).
 
 ### Reproduce Fig. 3 and Table 1
 
@@ -35,7 +38,7 @@ python scripts/reproduce_fig3.py
 python scripts/benchmark_table1.py
 ```
 
-Both commands cover DeepMM, SCA, PGD, and MM and use 10,000 test channels by default. Add `--samples 2` to either command for a quick run. Use `--output` to save quick runs under a different name. Full runs with SCA can take several hours or longer.
+Both commands cover DeepMM, SCA, PGD, and MM under 10,000 test channels by default. Add `--samples 2` to either command for a quick run. Use `--output` to save quick runs under a different name. Full runs with SCA can take several hours or longer.
 
 - **Fig. 3** writes four mean secrecy rate curves to `results/fig3.csv` and `results/fig3.png`. The script uses the original test channels with seed 2488 and budgets 0 through 16. Budget 0 evaluates the equal-power initial covariance. After a solver stops early, the curve repeats its last recorded rate. `--device cuda` enables GPU inference for DeepMM.
 - **Table 1** writes `results/table1.csv` with the four mean CPU time columns in milliseconds for all 11 antenna configurations at 15 dB and `Ne = 2`. DeepMM runs six layers with the original retiming seeds. SCA, PGD, and MM share the original baseline seeds `2084 + 100 * Nt + Nr`. CPU timing uses one thread and one untimed warmup per method and configuration. Measured times depend on the machine and execution environment.
