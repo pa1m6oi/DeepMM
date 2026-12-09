@@ -7,3 +7,5 @@ results/
 *.aux
 *.log
 *.synctex*
+*.fdb_latexmk
+*.fls
