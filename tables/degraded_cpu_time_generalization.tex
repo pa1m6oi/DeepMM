@@ -37,7 +37,7 @@ $(12,4)$ & 484.06 & 654.53 & 36.25 & 38.44 & 14.84 & 10.62 & 5.31 \\
 \begin{tablenotes}
 \small
 \item[] Each configuration uses 10000 degraded channel realizations at 15~dB with $N_{\mathrm E}=2$.
-\item[\tablemarker{$\dagger$}] SDP solves the exact convex reformulation of secrecy rate maximization for degraded MIMO wiretap channels. The original objective is a difference of two log-determinants, and the Schur-complement argument turns it into a single semidefinite program whose optimum is the global secrecy capacity, so one solver call replaces all outer iterations. We use SCS with $\epsilon=10^{-6}$ and report the CPU time of that single call. The reformulation and the equivalence proof are given in the journal paper~\cite{mukherjee2021secrecy}.
+\item[\tablemarker{$\dagger$}] SDP solves the exact convex reformulation of secrecy rate maximization for degraded MIMO wiretap channels. The original objective is a difference of two log-determinants, and the Schur-complement argument turns it into a single semidefinite program whose optimum is the global secrecy capacity, so one solver call replaces all outer iterations. We use SCS solver with $\epsilon=10^{-6}$ and report the CPU time of that single call. The reformulation and the equivalence proof are given in the journal paper~\cite{mukherjee2021secrecy}.
 \end{tablenotes}
 \end{threeparttable}
 \begin{thebibliography}{1}
