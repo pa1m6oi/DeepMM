@@ -1,5 +1,5 @@
 \documentclass[10pt]{article}
-\usepackage[paperwidth=9.1in,paperheight=5.1in,margin=0.55in]{geometry}
+\usepackage[paperwidth=9.1in,paperheight=7.0in,margin=0.55in]{geometry}
 \usepackage{booktabs}
 \usepackage{threeparttable}
 \usepackage{newtxtext,newtxmath}
@@ -12,7 +12,7 @@
 \centering
 \setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.0}
-\begin{tabular}{@{}c*{9}{r}@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c*{9}{r}@{}}
 \toprule
 \multicolumn{1}{c}{Config.} & \multicolumn{3}{c}{SCA} &
 \multicolumn{3}{c}{PGD} & \multicolumn{3}{c}{MM} \\
@@ -37,7 +37,7 @@ $(8,4)$ & 5.56 & 73.94 & 411.22 & 14.09 & 4.29 & 60.45 & 43.31 & 1.09 & 47.28 \\
 $(10,4)$ & 4.32 & 94.57 & 408.73 & 12.00 & 4.39 & 52.75 & 44.45 & 1.12 & 49.97 \\
 $(12,4)$ & 3.75 & 123.22 & 462.06 & 10.90 & 4.27 & 46.49 & 44.04 & 1.12 & 49.48 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \renewcommand{\TPTnoteSettings}{\setlength\leftmargin{0pt}\setlength\labelwidth{0pt}\setlength\labelsep{0pt}\setlength\rightskip{0pt}\setlength\leftskip{0pt}}
 \begin{tablenotes}
 \small
@@ -50,4 +50,8 @@ $(12,4)$ & 3.75 & 123.22 & 462.06 & 10.90 & 4.27 & 46.49 & 44.04 & 1.12 & 49.48 
 \end{tablenotes}
 \end{threeparttable}
 
+\vspace{6pt}
+
+
+As the number of transmit antennas increases, the iteration counts of SCA and PGD drop from 42.91 and 55.88 at $N_{\mathrm T}=2$ to 3.75 and 10.90 at $N_{\mathrm T}=12$, although each iteration costs more. For fair comparison, all methods start from ${\bf Q}_{0}=(P/N_{\mathrm T}){\bf I}$ at every antenna configuration. The power per stream then decreases with $N_{\mathrm T}$ and the objective enters a low-power region where $\log(1+x)$ is nearly linear. The DC and majorization approximations are tight in this region, so the stopping tolerance is reached within a few iterations. Moreover, since the rank of ${\bf H}$ is at most $\min(N_{\mathrm R},N_{\mathrm T})$, the channel offers at most $\min(N_{\mathrm R},N_{\mathrm T})$ usable spatial degrees of freedom (DoFs). Increasing $N_{\mathrm T}$ beyond $N_{\mathrm R}$ adds dimensions in the null space of ${\bf H}$, and the projection assigns them zero power in one step. The effective DoF therefore saturates while the cost per iteration grows, which also explains the decreasing total CPU time and the flattening of the MM counts near 43.
 \end{document}
