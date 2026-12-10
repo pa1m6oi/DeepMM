@@ -20,24 +20,24 @@
 \cmidrule(lr){1-1}\cmidrule(lr){2-8}
 $(N_{\mathrm T},N_{\mathrm R})$ & SDP\tablemarker{$\dagger$} & SCA & PGD & MM & IAIDNN & RGNN & DeepMM \\
 \midrule
-$(2,4)$ & 123.91 & 76.09 & 56.56 & 18.75 & 13.59 & 2.19 & 4.84 \\
-$(4,2)$ & 276.72 & 417.66 & 111.09 & 31.25 & 13.91 & 3.28 & 4.69 \\
-$(4,4)$ & 109.38 & 309.06 & 23.75 & 18.44 & 14.06 & 2.97 & 4.38 \\
-$(4,6)$ & 110.94 & 388.59 & 27.81 & 17.50 & 14.38 & 3.12 & 4.84 \\
-$(4,8)$ & 110.62 & 516.56 & 25.94 & 16.88 & 15.16 & 4.22 & 5.00 \\
-$(4,10)$ & 110.62 & 646.09 & 27.97 & 20.31 & 14.06 & 3.12 & 5.16 \\
-$(4,12)$ & 114.22 & 805.47 & 27.50 & 19.06 & 13.28 & 3.28 & 5.00 \\
-$(6,4)$ & 171.09 & 370.31 & 46.41 & 30.47 & 13.12 & 4.53 & 5.31 \\
-$(8,4)$ & 256.41 & 460.00 & 38.91 & 33.75 & 13.91 & 6.41 & 4.84 \\
-$(10,4)$ & 365.94 & 544.69 & 47.03 & 36.88 & 14.38 & 8.59 & 4.84 \\
-$(12,4)$ & 484.06 & 654.53 & 36.25 & 38.44 & 14.84 & 10.62 & 5.31 \\
+$(2,4)$ & 60.88 & 155.08 & 38.57 & 27.10 & 24.26 & 2.55 & 6.16 \\
+$(4,2)$ & 121.04 & 156.38 & 85.92 & 68.27 & 41.12 & 9.74 & 12.58 \\
+$(4,4)$ & 178.45 & 309.68 & 57.09 & 52.69 & 41.43 & 9.83 & 12.55 \\
+$(4,6)$ & 222.70 & 385.46 & 65.43 & 50.66 & 41.57 & 9.73 & 12.70 \\
+$(4,8)$ & 291.00 & 563.98 & 69.35 & 67.53 & 41.53 & 9.77 & 12.67 \\
+$(4,10)$ & 253.98 & 463.58 & 29.46 & 34.86 & 15.72 & 4.23 & 6.15 \\
+$(4,12)$ & 228.59 & 858.10 & 30.08 & 40.57 & 15.34 & 3.83 & 5.58 \\
+$(6,4)$ & 176.84 & 161.13 & 22.00 & 19.43 & 15.25 & 5.51 & 5.56 \\
+$(8,4)$ & 488.02 & 167.45 & 24.42 & 24.91 & 15.68 & 7.56 & 5.63 \\
+$(10,4)$ & 853.59 & 166.12 & 24.91 & 32.39 & 15.86 & 9.96 & 5.86 \\
+$(12,4)$ & 1625.08 & 207.12 & 26.53 & 38.27 & 16.08 & 12.60 & 5.84 \\
 \bottomrule
 \end{tabular*}
 \renewcommand{\TPTnoteSettings}{\setlength\leftmargin{0pt}\setlength\labelwidth{0pt}\setlength\labelsep{0pt}\setlength\rightskip{0pt}\setlength\leftskip{0pt}}
 \begin{tablenotes}
 \small
 \item[] Each configuration uses 10000 degraded channel realizations at 15~dB with $N_{\mathrm E}=2$.
-\item[\tablemarker{$\dagger$}] SDP solves the exact convex reformulation of secrecy rate maximization for degraded MIMO wiretap channels. The original objective is a difference of two log-determinants, and the Schur-complement argument turns it into a single semidefinite program whose optimum is the global secrecy capacity, so one solver call replaces all outer iterations. We use SCS solver with $\epsilon=10^{-6}$ and report the CPU time of that single call. The reformulation and the equivalence proof are given in the journal paper~\cite{mukherjee2021secrecy}.
+\item[\tablemarker{$\dagger$}] SDP solves the exact convex reformulation of secrecy rate maximization for degraded MIMO wiretap channels. The original objective is a difference of two log-determinants, and the Schur-complement argument turns it into a single semidefinite program whose optimum is the global secrecy capacity, so one solver call replaces all outer iterations. We use the SCS solver with $\epsilon=10^{-6}$ and report the total CPU time per channel realization. The reformulation and the equivalence proof are given in the journal paper~\cite{mukherjee2021secrecy}.
 \end{tablenotes}
 \end{threeparttable}
 \begin{thebibliography}{1}
