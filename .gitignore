@@ -9,3 +9,5 @@ results/
 *.synctex*
 *.fdb_latexmk
 *.fls
+*tables/degraded_cpu_time_generalization.bbl
+tables/degraded_cpu_time_generalization.csv
