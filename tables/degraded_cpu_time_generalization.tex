@@ -1,5 +1,5 @@
-\documentclass[10pt]{article}
-\usepackage[paperwidth=7.6in,paperheight=7.0in,margin=0.55in]{geometry}
+\documentclass[12pt]{article}
+\usepackage[paperwidth=7.6in,paperheight=9.5in,margin=0.55in]{geometry}
 \usepackage{booktabs}
 \usepackage{threeparttable}
 \usepackage{newtxtext,newtxmath}
@@ -19,26 +19,34 @@
 \cmidrule(lr){1-1}\cmidrule(lr){2-8}
 $(N_{\mathrm T},N_{\mathrm R})$ & SDP\tablemarker{$\dagger$} & SCA & PGD & MM & IAIDNN & RGNN & DeepMM \\
 \midrule
-$(2,4)$ & 76.09 & 76.09 & 56.56 & 18.75 & 13.59 & 2.19 & 4.84 \\
-$(4,2)$ & 107.97 & 417.66 & 111.09 & 31.25 & 13.91 & 3.28 & 4.69 \\
-$(4,4)$ & 100.62 & 309.06 & 23.75 & 18.44 & 14.06 & 2.97 & 4.38 \\
-$(4,6)$ & 104.38 & 388.59 & 27.81 & 17.50 & 14.38 & 3.12 & 4.84 \\
-$(4,8)$ & 108.91 & 516.56 & 25.94 & 16.88 & 15.16 & 4.22 & 5.00 \\
-$(4,10)$ & 118.12 & 646.09 & 27.97 & 20.31 & 14.06 & 3.12 & 5.16 \\
-$(4,12)$ & 109.06 & 805.47 & 27.50 & 19.06 & 13.28 & 3.28 & 5.00 \\
-$(6,4)$ & 147.34 & 370.31 & 46.41 & 30.47 & 13.12 & 4.53 & 5.31 \\
-$(8,4)$ & 229.38 & 460.00 & 38.91 & 33.75 & 13.91 & 6.41 & 4.84 \\
-$(10,4)$ & 333.91 & 544.69 & 47.03 & 36.88 & 14.38 & 8.59 & 4.84 \\
-$(12,4)$ & 491.41 & 654.53 & 36.25 & 38.44 & 14.84 & 10.62 & 5.31 \\
+$(2,4)$ & 53.77 & 146.02 & 36.19 & 24.17 & 16.61 & 2.48 & 6.03 \\
+$(4,2)$ & 73.55 & 92.41 & 39.66 & 30.95 & 17.03 & 4.19 & 6.20 \\
+$(4,4)$ & 70.41 & 167.77 & 26.19 & 23.69 & 16.86 & 4.22 & 6.23 \\
+$(4,6)$ & 69.52 & 213.12 & 30.17 & 22.94 & 17.08 & 4.28 & 6.23 \\
+$(4,8)$ & 69.64 & 308.78 & 32.28 & 30.67 & 16.80 & 4.20 & 6.11 \\
+$(4,10)$ & 69.84 & 507.52 & 33.03 & 39.16 & 16.94 & 4.28 & 6.12 \\
+$(4,12)$ & 70.02 & 819.67 & 33.67 & 44.89 & 17.08 & 4.42 & 6.23 \\
+$(6,4)$ & 105.98 & 176.78 & 25.34 & 22.38 & 17.17 & 6.12 & 6.28 \\
+$(8,4)$ & 169.03 & 181.05 & 27.03 & 26.95 & 16.94 & 8.05 & 6.06 \\
+$(10,4)$ & 280.84 & 178.97 & 26.98 & 34.42 & 17.53 & 11.00 & 6.53 \\
+$(12,4)$ & 452.09 & 223.23 & 29.89 & 42.77 & 17.34 & 13.77 & 6.25 \\
 \bottomrule
 \end{tabular*}
 \renewcommand{\TPTnoteSettings}{\setlength\leftmargin{0pt}\setlength\labelwidth{0pt}\setlength\labelsep{0pt}\setlength\rightskip{0pt}\setlength\leftskip{0pt}}
 \begin{tablenotes}
 \small
-\item[] Each configuration uses 100 degraded channel realizations at 15~dB with $N_{\mathrm E}=2$.
-\item[\tablemarker{$\dagger$}] SDP solves the exact convex reformulation of secrecy rate maximization for degraded MIMO wiretap channels. The original objective is a difference of two log-determinants, and the Schur-complement argument turns it into a single SDP whose optimum is the global secrecy capacity, so one solver call replaces all outer iterations. We solve the SDP with the MOSEK Solver using a relative gap tolerance of $10^{-5}$ and report the CPU time of that single call. The reformulation and the equivalence proof are given in the journal paper~\cite{mukherjee2021secrecy}.
+\item[] Each configuration uses 10000 degraded channel realizations at 15~dB with $N_{\mathrm E}=2$.
+\item[\tablemarker{$\dagger$}] SDP solves the exact convex reformulation of secrecy rate maximization for degraded MIMO wiretap channels. The original objective is a difference of two log-determinants, and the Schur-complement argument turns it into a single SDP whose optimum is the global secrecy capacity, so one solver call replaces all outer iterations. We solve the SDP with the MOSEK solver using a relative gap tolerance of $10^{-5}$ and report the CPU time of that single call. The reformulation and the equivalence proof are given in the journal paper~\cite{mukherjee2021secrecy}.
 \end{tablenotes}
 \end{threeparttable}
+
+\vspace{10pt}
+The computation complexity of solving the SDP is 
+\(O(m_{\mathrm{sdp}}^{7/2}n_{\mathrm{sdp}}^{5/2}+m_{\mathrm{sdp}}^{2}n_{\mathrm{sdp}}^{1/2}),\) 
+where $m_{\mathrm{sdp}}$ is the number of semidefinite constraints and $n_{\mathrm{sdp}}$ is the dimension of the semidefinite cone. The convex reformulation contains three semidefinite constraints, namely the $(N_{\mathrm T}+N_{\mathrm E})\times(N_{\mathrm T}+N_{\mathrm E})$ block LMI, $X\succeq 0$, and $Y\succeq I$, so that $m_{\mathrm{sdp}}=3$ and $n_{\mathrm{sdp}}=N_{\mathrm T}+N_{\mathrm E}$. Substituting these values gives $O(3^{7/2}(N_{\mathrm T}+N_{\mathrm E})^{5/2}+3^{2}(N_{\mathrm T}+N_{\mathrm E})^{1/2})$, which simplifies to $O((N_{\mathrm T}+N_{\mathrm E})^{5/2})$.
+
+This is why the SDP complexity scales with $N_{\mathrm T}$ but not with $N_{\mathrm R}$, and why the measured CPU time is flat over $N_{\mathrm R}$ while increasing with $N_{\mathrm T}$.
+
 \begin{thebibliography}{1}
 \bibitem{mukherjee2021secrecy} A. Mukherjee, B. Ottersten, and L.-N. Tran, ``On the secrecy capacity of {MIMO} wiretap channels: Convex reformulation and efficient numerical methods,'' \emph{IEEE Trans. Commun.}, vol. 69, no. 10, pp. 6865--6878, Oct. 2021, doi: 10.1109/TCOMM.2021.3098700.
 \end{thebibliography}
